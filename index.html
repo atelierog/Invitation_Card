@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luxury Invitation Studio – design personalised invitations</title>
+<meta name="description" content="Design and download beautiful personalised invitations in your browser. No login, no uploads to a server, no cost.">
+<meta name="theme-color" content="#171715">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#preview">Skip to preview</a>
+<header>
+  <div class="brand">Luxury Invitation Studio<small>CREATE • PERSONALISE • CELEBRATE</small></div>
+  <div class="tag">Your moments, beautifully invited</div>
+</header>
+<noscript><p class="noscript-msg">This tool needs JavaScript. Please enable it in your browser.</p></noscript>
+
+<main>
+<aside class="panel" aria-label="Invitation controls">
+  <h2>Invitation designer</h2>
+  <p class="sub">Create a personal invitation for every occasion.</p>
+
+  <div class="tabs" role="tablist" aria-label="Editor sections">
+    <button class="tab active" role="tab" id="tab-content" aria-controls="content" aria-selected="true" data-tab="content" type="button">Content</button>
+    <button class="tab" role="tab" id="tab-design" aria-controls="design" aria-selected="false" tabindex="-1" data-tab="design" type="button">Design</button>
+    <button class="tab" role="tab" id="tab-background" aria-controls="background" aria-selected="false" tabindex="-1" data-tab="background" type="button">Background</button>
+    <button class="tab" role="tab" id="tab-layout" aria-controls="layout" aria-selected="false" tabindex="-1" data-tab="layout" type="button">Format</button>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content" class="tabpage" role="tabpanel" aria-labelledby="tab-content">
+    <div class="section"><h3>Event details</h3>
+      <label for="occasion">Occasion</label>
+      <select id="occasion">
+        <option>Wedding</option><option>Engagement</option><option>Birthday</option><option>Anniversary</option><option>Baby Shower</option><option>Housewarming</option><option>Graduation</option><option>Corporate Event</option><option>Product Launch</option><option>Festive Celebration</option><option>Private Party</option><option>Diamond Awareness Session</option><option>Custom Event</option>
+      </select>
+      <label for="eyebrow">Small heading</label><input id="eyebrow" maxlength="80" autocomplete="off">
+      <label for="title">Event title</label><input id="title" maxlength="80" autocomplete="off">
+      <label for="subtitle">Subtitle</label><input id="subtitle" maxlength="100" autocomplete="off">
+      <label for="greeting">Greeting</label><input id="greeting" maxlength="40" autocomplete="off">
+      <label for="recipient">Recipient name</label><input id="recipient" maxlength="80" placeholder="Enter recipient name" autocomplete="off">
+      <label for="message">Invitation message</label><textarea id="message" maxlength="600"></textarea>
+      <div class="grid2">
+        <div><label for="date">Date</label><input id="date" maxlength="60" placeholder="Saturday, 20 June 2027" autocomplete="off"></div>
+        <div><label for="time">Time</label><input id="time" maxlength="40" placeholder="6:30 PM onwards" autocomplete="off"></div>
+      </div>
+      <label for="venue">Venue</label><input id="venue" maxlength="140" placeholder="Venue name, address" autocomplete="off">
+      <div class="grid2">
+        <div><label for="rsvp">RSVP / Contact</label><input id="rsvp" maxlength="80" placeholder="RSVP: 98765 43210" autocomplete="off"></div>
+        <div><label for="dress">Dress code</label><input id="dress" maxlength="60" placeholder="Optional" autocomplete="off"></div>
+      </div>
+      <label for="host">Host / Signature</label><input id="host" maxlength="80" autocomplete="off">
+      <label for="footer">Footer note</label><input id="footer" maxlength="120" placeholder="Optional closing line" autocomplete="off">
+    </div>
+  </div>
+
+  <!-- DESIGN -->
+  <div id="design" class="tabpage hidden" role="tabpanel" aria-labelledby="tab-design">
+    <div class="section"><h3>Typography</h3>
+      <label for="headingFont">Heading font</label>
+      <select id="headingFont">
+        <option value="'Playfair Display',Georgia,serif">Playfair Display — Editorial</option>
+        <option value="'Cormorant Garamond',Georgia,serif">Cormorant — Refined</option>
+        <option value="'Great Vibes','Brush Script MT',cursive">Great Vibes — Calligraphy</option>
+        <option value="'Montserrat',Arial,sans-serif">Montserrat — Modern</option>
+        <option value="Georgia,'Times New Roman',serif">Georgia — Classic</option>
+      </select>
+      <label for="bodyFont">Body font</label>
+      <select id="bodyFont">
+        <option value="'Cormorant Garamond',Georgia,serif">Cormorant Garamond</option>
+        <option value="'DM Sans',Arial,sans-serif">DM Sans</option>
+        <option value="'Montserrat',Arial,sans-serif">Montserrat</option>
+        <option value="Georgia,'Times New Roman',serif">Georgia</option>
+      </select>
+      <div class="grid2">
+        <div><label for="headingSize">Heading size</label><input id="headingSize" type="range" min="22" max="54" step="1"></div>
+        <div><label for="bodySize">Text size</label><input id="bodySize" type="range" min="10" max="22" step="1"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="textColor">Text colour</label><input id="textColor" type="color"></div>
+        <div><label for="accentColor">Accent colour</label><input id="accentColor" type="color"></div>
+      </div>
+      <label for="alignment">Text alignment</label>
+      <select id="alignment"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select>
+    </div>
+    <div class="section"><h3>Visual style</h3>
+      <div class="grid2" id="styleButtons">
+        <button class="secondary style" data-style="classic" type="button" aria-pressed="false">Classic luxury</button>
+        <button class="secondary style" data-style="modern" type="button" aria-pressed="false">Midnight modern</button>
+        <button class="secondary style" data-style="floral" type="button" aria-pressed="false">Soft floral</button>
+        <button class="secondary style" data-style="emerald" type="button" aria-pressed="false">Emerald elegance</button>
+        <button class="secondary style" data-style="minimal" type="button" aria-pressed="false">Minimal</button>
+        <button class="secondary style" data-style="gold" type="button" aria-pressed="false">Champagne gold</button>
+      </div>
+      <label for="border">Border</label>
+      <select id="border"><option value="double">Double fine border</option><option value="solid">Single border</option><option value="none">No border</option></select>
+    </div>
+  </div>
+
+  <!-- BACKGROUND -->
+  <div id="background" class="tabpage hidden" role="tabpanel" aria-labelledby="tab-background">
+    <div class="section"><h3>Background palette</h3>
+      <div class="swatches" id="swatches">
+        <button type="button" class="swatch" data-bg="classic" aria-label="Ivory" title="Ivory" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-bg="modern" aria-label="Graphite" title="Graphite" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-bg="gold" aria-label="Champagne" title="Champagne" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-bg="floral" aria-label="Blush" title="Blush" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-bg="emerald" aria-label="Emerald" title="Emerald" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-bg="minimal" aria-label="White" title="White" aria-pressed="false"></button>
+      </div>
+      <label for="bgColor">Custom background colour</label><input id="bgColor" type="color">
+      <p class="hint">Text colour switches automatically for readability; adjust it in the Design tab.</p>
+      <label for="bgUpload">Upload your own background image</label>
+      <input id="bgUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+      <p class="hint">PNG, JPG, WebP or GIF up to 15&nbsp;MB. The image stays on your device.</p>
+      <button type="button" class="ghost small hidden" id="bgRemove">Remove image</button>
+      <label for="overlayOpacity">Image overlay strength</label><input id="overlayOpacity" type="range" min="0" max="85" step="1">
+      <label for="overlayColor">Overlay colour</label><input id="overlayColor" type="color">
+    </div>
+  </div>
+
+  <!-- FORMAT -->
+  <div id="layout" class="tabpage hidden" role="tabpanel" aria-labelledby="tab-layout">
+    <div class="section"><h3>Canvas format</h3>
+      <label for="format" class="sr-only">Canvas format</label>
+      <select id="format">
+        <option value="portrait">Portrait invitation (5:7)</option>
+        <option value="square">Square social invitation (1:1)</option>
+        <option value="landscape">Landscape invitation (7:5)</option>
+      </select>
+      <label for="spacing">Inner spacing</label><input id="spacing" type="range" min="28" max="85" step="1">
+      <label for="gap">Text spacing</label><input id="gap" type="range" min="5" max="25" step="1">
+      <label for="quality">PNG quality</label>
+      <select id="quality"><option value="2">Standard (2×)</option><option value="3">High (3×, best for print)</option></select>
+    </div>
+    <div class="section"><h3>Quick actions</h3>
+      <div class="stack">
+        <button class="ghost" id="saveDraft" type="button">Save draft on this device</button>
+        <button class="ghost" id="loadDraft" type="button">Load saved draft</button>
+        <button class="ghost" id="reset" type="button">Reset invitation</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="sub foot">Your edits stay in this browser. No account required.</p>
+</aside>
+
+<section class="stage" id="preview" aria-label="Live preview" tabindex="-1">
+  <div class="stagebar"><strong>Live preview</strong><span id="fitNote" aria-live="polite">Personalised invitation</span></div>
+  <div class="canvas-wrap" id="canvasWrap">
+    <div class="scaler" id="scaler">
+      <article id="invite" aria-label="Invitation preview">
+        <img class="bgphoto hidden" id="bgphoto" alt="">
+        <div class="tint" id="tint"></div>
+        <div class="content" id="previewContent">
+          <div class="kicker" id="p-eyebrow"></div>
+          <div class="titleText" id="p-title"></div>
+          <div class="subtitleText" id="p-subtitle"></div>
+          <div class="rule"></div>
+          <div class="greeting" id="p-greeting"></div>
+          <div class="recipient" id="p-recipient"></div>
+          <div class="message" id="p-message"></div>
+          <div class="details" id="p-details"></div>
+          <div class="footer" id="p-host"></div>
+          <div class="footer" id="p-footer"></div>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="download" type="button">Download PNG</button>
+    <button class="secondary" id="copy" type="button">Copy text</button>
+    <button class="secondary" id="print" type="button">Print / PDF</button>
+  </div>
+  <p class="hint center">The faded “Your Guest” placeholder is shown in the preview only. The greeting and name are left out of the PNG until you enter a recipient.</p>
+</section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
