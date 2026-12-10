@@ -120,3 +120,14 @@ button:disabled{opacity:.55;cursor:progress}
   .canvas-wrap{padding:0;display:block}
   #invite{box-shadow:none}
 }
+
+
+/* V3 bulk personalisation */
+.bulk-section .bulk-generate{width:100%;margin-top:12px}
+.bulk-results{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.bulk-result-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bulk-result-head strong{font-size:12px}
+.bulk-file-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.bulk-file-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;min-width:0}
+.bulk-file-list li span{overflow-wrap:anywhere;min-width:0}
+.bulk-file-list li button{flex:none}
