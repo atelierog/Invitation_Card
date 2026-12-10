@@ -460,7 +460,12 @@
     ctx.font = fontString(cs);
     ctx.fillStyle = cs.color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     var ls = parseFloat(cs.letterSpacing) || 0;
-    var upper = cs.textTransform === 'uppercase';
+    var transform = cs.textTransform;
+    function displayCharacter(ch, index, chars) {
+      if (transform === 'uppercase') return ch.toUpperCase();
+      if (transform === 'capitalize' && (index === 0 || !/[\\p{L}\\p{N}]/u.test(chars[index - 1].ch))) return ch.toUpperCase();
+      return ch;
+    }
     var m = ctx.measureText('Hg');
     var ascent = m.fontBoundingBoxAscent;
     lines.forEach(function (ln) {
@@ -470,13 +475,12 @@
       if (!chars.length) return;
       var y = (ln.top - base.top) / ratio + (ascent || ln.h * 0.8 / ratio);
       var x0 = (chars[0].left - base.left) / ratio;
-      var str = chars.map(function (c) { return c.ch; }).join('');
-      if (upper) str = str.toUpperCase();
+      var str = chars.map(function (c, index) { return displayCharacter(c.ch, index, chars); }).join('');
       if (!ls) { ctx.fillText(str, x0, y); return; }
       if ('letterSpacing' in ctx) {
         ctx.letterSpacing = ls + 'px'; ctx.fillText(str, x0, y); ctx.letterSpacing = '0px';
       } else {
-        chars.forEach(function (c) { ctx.fillText(upper ? c.ch.toUpperCase() : c.ch, (c.left - base.left) / ratio, y); });
+        chars.forEach(function (c, index) { ctx.fillText(displayCharacter(c.ch, index, chars), (c.left - base.left) / ratio, y); });
       }
     });
   }
