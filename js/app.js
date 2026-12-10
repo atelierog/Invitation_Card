@@ -1,4 +1,5 @@
 /* Luxury Invitation Studio – no backend, no third-party requests. */
+/* Android QA preview build: isolated Cloudflare Pages project. */
 (function () {
   'use strict';
 
