@@ -18,3 +18,10 @@
 - Event information is now structured into labelled DATE, TIME, VENUE, DRESS CODE, and RSVP rows instead of displaying an unlabeled text list.
 - ISO dates entered as YYYY-MM-DD are displayed in a readable weekday/day/month/year format. Free-form date strings remain unchanged.
 - Added a second visual divider before the event-detail block to strengthen invitation hierarchy.
+
+
+## Android test deployment
+
+- Cloudflare Pages test project: `invitation-card-v3-android-test`.
+- This project tracks only `feature/v3-bulk-png-export`; it is separate from the existing production site.
+- Android validation checklist: preview layout, heading/body emphasis, event-detail labels, single PNG download, CSV/TXT batch generation, ZIP extraction in Android Downloads.
