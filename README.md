@@ -40,6 +40,6 @@ favicon.svg, robots.txt
 
 ## Invitation hierarchy and typography
 
-- Heading controls include weight (regular through bold), upright/italic style, uppercase/title-case lettering, and letter spacing.
+- Typography controls include heading weight/style/case/letter spacing and body-text weight.
 - Date, time, venue, dress code, and RSVP are rendered as clearly labelled event-detail rows. ISO dates entered as YYYY-MM-DD are formatted as a readable full date; other date text is preserved.
 - The same DOM layout and typography are used by the preview and the existing Canvas PNG renderer.
