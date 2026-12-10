@@ -47,7 +47,7 @@
     date: '', time: '', venue: '', rsvp: '', dress: '', host: 'With warm regards', footer: '',
     headingFont: "'Playfair Display',Georgia,serif", bodyFont: "'Cormorant Garamond',Georgia,serif",
     headingSize: 38, headingWeight: '600', headingStyle: 'normal', headingCase: 'none', headingSpacing: 0,
-    bodySize: 15, textColor: '#29251f', accentColor: '#b89a62', alignment: 'center',
+    bodySize: 15, bodyWeight: '400', textColor: '#29251f', accentColor: '#b89a62', alignment: 'center',
     theme: 'classic', bgMode: 'theme', bgColor: '#fbf7ed', border: 'double',
     overlayOpacity: 25, overlayColor: '#ffffff',
     format: 'portrait', spacing: 58, gap: 13, quality: '2'
@@ -63,7 +63,8 @@
     occasion: Object.keys(OCCASIONS), alignment: ['center', 'left', 'right'], theme: Object.keys(THEMES),
     bgMode: ['theme', 'custom'], border: ['double', 'solid', 'none'], format: Object.keys(FORMATS),
     quality: ['2', '3'], headingFont: HEADING_FONTS, bodyFont: BODY_FONTS,
-    headingWeight: ['400', '500', '600', '700'], headingStyle: ['normal', 'italic'], headingCase: ['none', 'uppercase', 'capitalize']
+    headingWeight: ['400', '500', '600', '700'], headingStyle: ['normal', 'italic'], headingCase: ['none', 'uppercase', 'capitalize'],
+    bodyWeight: ['400', '500', '600']
   };
   var BIND_IDS = Object.keys(DEFAULTS).filter(function (k) { return k !== 'theme' && k !== 'bgMode'; });
 
@@ -214,6 +215,7 @@
     st.setProperty('--h-style', s.headingStyle);
     st.setProperty('--h-case', s.headingCase);
     st.setProperty('--h-spacing', s.headingSpacing + 'px');
+    st.setProperty('--b-weight', s.bodyWeight);
     st.setProperty('--k', (s.bodySize / 15).toFixed(4));
     st.setProperty('--gap', s.gap + 'px');
     st.setProperty('--pad', s.spacing + 'px');
