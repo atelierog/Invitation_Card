@@ -14,7 +14,7 @@
 
 ## Invitation design refinements
 
-- Added heading weight, italic, letter-case, and letter-spacing controls.
+- Added heading weight, italic, letter-case, letter-spacing, and body-text weight controls.
 - Event information is now structured into labelled DATE, TIME, VENUE, DRESS CODE, and RSVP rows instead of displaying an unlabeled text list.
 - ISO dates entered as YYYY-MM-DD are displayed in a readable weekday/day/month/year format. Free-form date strings remain unchanged.
 - Added a second visual divider before the event-detail block to strengthen invitation hierarchy.
