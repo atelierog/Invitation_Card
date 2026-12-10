@@ -48,7 +48,7 @@
     date: '', time: '', venue: '', rsvp: '', dress: '', host: 'With warm regards', footer: '',
     headingFont: "'Playfair Display',Georgia,serif", bodyFont: "'Cormorant Garamond',Georgia,serif",
     headingSize: 38, headingWeight: '600', headingStyle: 'normal', headingCase: 'none', headingSpacing: 0,
-    bodySize: 15, bodyWeight: '400', textColor: '#29251f', accentColor: '#b89a62', alignment: 'center',
+    bodySize: 15, bodyWeight: '400', headingColor: '#29251f', recipientColor: '#b89a62', bodyColor: '#29251f', detailsColor: '#29251f', closingColor: '#29251f', accentColor: '#b89a62', alignment: 'center',
     theme: 'classic', bgMode: 'theme', bgColor: '#fbf7ed', border: 'double',
     overlayOpacity: 25, overlayColor: '#ffffff',
     format: 'portrait', spacing: 58, gap: 13, quality: '2'
@@ -57,7 +57,7 @@
   // Field schema: used to bind inputs, validate drafts and clamp values.
   var TEXT_MAX = { eyebrow: 80, title: 80, subtitle: 100, greeting: 40, recipient: 80, message: 600, date: 60, time: 40, venue: 140, rsvp: 80, dress: 60, host: 80, footer: 120 };
   var RANGES = { headingSize: [22, 54], headingSpacing: [0, 4], bodySize: [10, 22], overlayOpacity: [0, 85], spacing: [28, 85], gap: [5, 25] };
-  var COLORS = ['textColor', 'accentColor', 'bgColor', 'overlayColor'];
+  var COLORS = ['headingColor', 'recipientColor', 'bodyColor', 'detailsColor', 'closingColor', 'accentColor', 'bgColor', 'overlayColor'];
   var HEADING_FONTS = ["'Playfair Display',Georgia,serif", "'Cormorant Garamond',Georgia,serif", "'Great Vibes','Brush Script MT',cursive", "'Montserrat',Arial,sans-serif", "Georgia,'Times New Roman',serif"];
   var BODY_FONTS = ["'Cormorant Garamond',Georgia,serif", "'DM Sans',Arial,sans-serif", "'Montserrat',Arial,sans-serif", "Georgia,'Times New Roman',serif"];
   var ENUMS = {
@@ -136,13 +136,15 @@
   function applyTheme(name) {
     var t = THEMES[name]; if (!t) return;
     state.theme = name; state.bgMode = 'theme';
-    state.textColor = t.ink; state.accentColor = t.accent;
-    $('textColor').value = t.ink; $('accentColor').value = t.accent;
+    state.headingColor = t.ink; state.recipientColor = t.accent; state.bodyColor = t.ink;
+    state.detailsColor = t.ink; state.closingColor = t.ink; state.accentColor = t.accent;
+    ['headingColor','recipientColor','bodyColor','detailsColor','closingColor','accentColor'].forEach(function (k) { $(k).value = state[k]; });
   }
   function applyCustomBg(hex) {
     state.bgMode = 'custom'; state.bgColor = hex;
-    state.textColor = luminance(hex) > 0.4 ? '#29251f' : '#f6f0e4';
-    $('textColor').value = state.textColor;
+    var readable = luminance(hex) > 0.4 ? '#29251f' : '#f6f0e4';
+    state.headingColor = readable; state.bodyColor = readable; state.detailsColor = readable; state.closingColor = readable;
+    ['headingColor','bodyColor','detailsColor','closingColor'].forEach(function (k) { $(k).value = state[k]; });
   }
   function currentBgFill() {
     return state.bgMode === 'custom' ? state.bgColor : THEMES[state.theme].bg;
@@ -205,9 +207,11 @@
 
     var st = inv.style;
     st.setProperty('--inv-bg', bgCss());
-    st.setProperty('--inv-ink', s.textColor);
-    var rgb = hexToRgb(s.textColor);
-    st.setProperty('--inv-muted', 'rgba(' + rgb.join(',') + ',.8)');
+    st.setProperty('--heading-color', s.headingColor);
+    st.setProperty('--recipient-color', s.recipientColor);
+    st.setProperty('--body-color', s.bodyColor);
+    st.setProperty('--details-color', s.detailsColor);
+    st.setProperty('--closing-color', s.closingColor);
     st.setProperty('--accent', s.accentColor);
     st.setProperty('--h-font', s.headingFont);
     st.setProperty('--b-font', s.bodyFont);
@@ -301,7 +305,7 @@
     if (el.id === 'bgUpload') return;
     if (el.id === 'occasion') { applyOccasion(el.value); render(); return; }
     if (el.id === 'bgColor') { applyCustomBg(el.value); render(); return; }
-    if (el.id === 'textColor' || el.id === 'accentColor') { readField(el); render(); return; }
+    if (['headingColor','recipientColor','bodyColor','detailsColor','closingColor','accentColor'].indexOf(el.id) !== -1) { readField(el); render(); return; }
     readField(el); render();
   }
   ['input', 'change'].forEach(function (ev) {
