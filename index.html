@@ -91,7 +91,15 @@
         <div><label for="bodySize">Text size</label><input id="bodySize" type="range" min="10" max="22" step="1"></div>
       </div>
       <div class="grid2">
-        <div><label for="textColor">Text colour</label><input id="textColor" type="color"></div>
+        <div><label for="headingColor">Heading colour</label><input id="headingColor" type="color"></div>
+        <div><label for="recipientColor">Recipient name colour</label><input id="recipientColor" type="color"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="bodyColor">Message colour</label><input id="bodyColor" type="color"></div>
+        <div><label for="detailsColor">Date, time & venue colour</label><input id="detailsColor" type="color"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="closingColor">Closing colour</label><input id="closingColor" type="color"></div>
         <div><label for="accentColor">Accent colour</label><input id="accentColor" type="color"></div>
       </div>
       <label for="alignment">Text alignment</label>
@@ -190,8 +198,10 @@
           <div class="message" id="p-message"></div>
           <div class="rule details-rule hidden" id="detailsRule"></div>
           <div class="details" id="p-details"></div>
-          <div class="footer" id="p-host"></div>
-          <div class="footer" id="p-footer"></div>
+          <div class="signature">
+            <div class="footer" id="p-host"></div>
+            <div class="footer" id="p-footer"></div>
+          </div>
         </div>
       </article>
     </div>
