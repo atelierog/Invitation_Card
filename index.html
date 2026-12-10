@@ -69,6 +69,14 @@
         <option value="'Montserrat',Arial,sans-serif">Montserrat — Modern</option>
         <option value="Georgia,'Times New Roman',serif">Georgia — Classic</option>
       </select>
+      <div class="grid2">
+        <div><label for="headingWeight">Heading weight</label><select id="headingWeight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option></select></div>
+        <div><label for="headingStyle">Heading style</label><select id="headingStyle"><option value="normal">Upright</option><option value="italic">Italic</option></select></div>
+      </div>
+      <div class="grid2">
+        <div><label for="headingCase">Heading lettering</label><select id="headingCase"><option value="none">As typed</option><option value="uppercase">Uppercase</option><option value="capitalize">Title case</option></select></div>
+        <div><label for="headingSpacing">Letter spacing</label><input id="headingSpacing" type="range" min="0" max="4" step="0.25"></div>
+      </div>
       <label for="bodyFont">Body font</label>
       <select id="bodyFont">
         <option value="'Cormorant Garamond',Georgia,serif">Cormorant Garamond</option>
@@ -178,6 +186,7 @@
           <div class="greeting" id="p-greeting"></div>
           <div class="recipient" id="p-recipient"></div>
           <div class="message" id="p-message"></div>
+          <div class="rule details-rule hidden" id="detailsRule"></div>
           <div class="details" id="p-details"></div>
           <div class="footer" id="p-host"></div>
           <div class="footer" id="p-footer"></div>
