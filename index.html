@@ -146,6 +146,20 @@
     </div>
   </div>
 
+  <div class="section bulk-section" id="bulkPersonalisation">
+    <h3>Bulk personalisation · V3</h3>
+    <p class="hint">Enter one recipient per line, or import a CSV/TXT file. Each person gets a separate PNG.</p>
+    <label for="bulkNames">Recipient names</label>
+    <textarea id="bulkNames" rows="5" placeholder="Rahul Kumar&#10;Amit Sharma&#10;Priya Singh"></textarea>
+    <label for="bulkFile">Import names (CSV or TXT)</label>
+    <input id="bulkFile" type="file" accept=".csv,.txt,text/csv,text/plain">
+    <p class="hint">CSV uses the first column. A header named Name or Recipient is skipped.</p>
+    <button class="primary bulk-generate" id="bulkGenerate" type="button">Generate personalised PNGs</button>
+    <div class="bulk-results hidden" id="bulkResults" aria-live="polite">
+      <div class="bulk-result-head"><strong id="bulkCount">0 PNGs ready</strong><button class="secondary" id="bulkZip" type="button">Download ZIP</button></div>
+      <ul id="bulkFileList" class="bulk-file-list"></ul>
+    </div>
+  </div>
   <p class="sub foot">Your edits stay in this browser. No account required.</p>
 </aside>
 
