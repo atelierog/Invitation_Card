@@ -20,6 +20,7 @@ Works equally on Netlify (`_headers` is supported), GitHub Pages (headers are ig
 - Portrait (5:7), square and landscape (7:5) formats; text auto-shrinks if it would overflow
 - PNG export at 2× or 3× (canvas-based, matches the preview), copy text, print / save as PDF
 - Save/load a draft in the same browser (background images are not saved)
+- **V3 bulk personalisation:** enter one recipient per line or import a CSV/TXT names file; generate up to 100 personalised high-quality PNGs in the browser; download each named PNG or all files in one ZIP. Duplicate names receive numbered suffixes. ZIP creation uses a built-in, offline ZIP writer (no paid service or third-party request).
 
 ## Project layout
 ```
