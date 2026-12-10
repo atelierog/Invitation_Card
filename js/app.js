@@ -495,9 +495,11 @@
   }
 
   function safeFilename() {
+    var hasRecipient = !!state.recipient.trim();
     var n = (state.recipient.trim() || state.title.trim() || 'Invitation')
-      .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').replace(/\s+/g, '-').replace(/^[.-]+/, '').slice(0, 60);
-    return (n || 'Invitation') + '-Invitation.png';
+      .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').replace(/\s+/g, ' ')
+      .replace(/[. ]+$/g, '').replace(/^[.-]+/, '').slice(0, 90);
+    return (n || 'Invitation') + (hasRecipient ? '' : '-Invitation') + '.png';
   }
 
   $('download').addEventListener('click', function () {
@@ -573,10 +575,9 @@
     var stamp = new Date(), dosTime = (stamp.getHours() << 11) | (stamp.getMinutes() << 5) | Math.floor(stamp.getSeconds() / 2);
     var dosDate = ((Math.max(1980, stamp.getFullYear()) - 1980) << 9) | ((stamp.getMonth() + 1) << 5) | stamp.getDate();
     function header(size) { return new Uint8Array(size); }
-    files.forEach(function (file) {
-      var name = encoder.encode(file.filename), dataPromise = file.blob.arrayBuffer();
-      localParts.push(dataPromise.then(function (buffer) {
-        var data = new Uint8Array(buffer), crc = crc32(data);
+    return Promise.all(files.map(function (file) { return file.blob.arrayBuffer(); })).then(function (buffers) {
+      files.forEach(function (file, index) {
+        var name = encoder.encode(file.filename), data = new Uint8Array(buffers[index]), crc = crc32(data);
         var local = header(30 + name.length), lv = new DataView(local.buffer);
         lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
         lv.setUint16(8, 0, true); lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
@@ -590,21 +591,14 @@
         cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
         central.set(name, 46);
         offset += local.length + data.length;
-        centralParts.push(central);
-        return [local, data];
-      }));
-    });
-    return Promise.all(localParts).then(function (entries) {
+        localParts.push(local, data); centralParts.push(central);
+      });
       var centralSize = centralParts.reduce(function (sum, part) { return sum + part.length; }, 0);
       var end = header(22), ev = new DataView(end.buffer);
       ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
       ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
       ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
-      var parts = [];
-      entries.forEach(function (entry) { parts.push(entry[0], entry[1]); });
-      centralParts.forEach(function (part) { parts.push(part); });
-      parts.push(end);
-      return new Blob(parts, { type: 'application/zip' });
+      return new Blob(localParts.concat(centralParts, [end]), { type: 'application/zip' });
     });
   }
 
