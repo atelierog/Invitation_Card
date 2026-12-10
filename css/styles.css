@@ -3,7 +3,7 @@
   --ink:#242321;--muted:#6b675f;--line:#e9e4da;--panel:#fff;--gold:#b89a62;
   --focus:#8a6d2f;
   /* invitation variables – set from JS */
-  --accent:#b89a62;--inv-ink:#29251f;--inv-muted:rgba(41,37,31,.8);
+  --accent:#b89a62;--heading-color:#29251f;--recipient-color:#b89a62;--body-color:#29251f;--details-color:#29251f;--closing-color:#29251f;
   --inv-bg:linear-gradient(145deg,#fffdf8,#eee6d7);
   --h-font:'Playfair Display',Georgia,serif;--b-font:'Cormorant Garamond',Georgia,serif;
   --h:38;--h-weight:600;--h-style:normal;--h-case:none;--h-spacing:0px;--b-weight:400;--k:1;--gap:13px;--pad:58px;--fit:1;--align:center;--overlay:transparent;
@@ -75,7 +75,7 @@ button:disabled{opacity:.55;cursor:progress}
 .canvas-wrap{width:100%;display:flex;justify-content:center;align-items:flex-start;padding:8px 0}
 /* .scaler is sized by JS to (logical size × scale); #invite keeps its logical size and is scaled */
 .scaler{position:relative;flex:none}
-#invite{position:absolute;left:0;top:0;transform-origin:0 0;width:540px;height:756px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--pad);background:var(--inv-bg);color:var(--inv-ink);box-shadow:0 14px 45px rgba(23,19,12,.14);isolation:isolate;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#invite{position:absolute;left:0;top:0;transform-origin:0 0;width:540px;height:756px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--pad);background:var(--inv-bg);color:var(--body-color);box-shadow:0 14px 45px rgba(23,19,12,.14);isolation:isolate;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #invite::before{content:"";position:absolute;inset:17px;border:1px solid var(--accent);opacity:.8;pointer-events:none;display:none}
 #invite::after{content:"";position:absolute;inset:23px;border:1px solid var(--accent);opacity:.28;pointer-events:none;display:none}
 #invite[data-border=double]::before,#invite[data-border=double]::after,#invite[data-border=solid]::before{display:block}
@@ -85,20 +85,21 @@ button:disabled{opacity:.55;cursor:progress}
 #invite .content{width:100%;position:relative;z-index:1;display:flex;flex-direction:column;align-items:stretch;gap:var(--gap);white-space:pre-wrap;overflow-wrap:anywhere;text-align:var(--align)}
 #invite .content>*{min-width:0}
 .kicker{font:calc(10px*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--accent)}
-.titleText{font-family:var(--h-font);font-size:calc(var(--h)*1px*var(--fit));font-weight:var(--h-weight);font-style:var(--h-style);text-transform:var(--h-case);letter-spacing:var(--h-spacing);line-height:1.12;margin:2px 0}
+.titleText{font-family:var(--h-font);font-size:calc(var(--h)*1px*var(--fit));font-weight:var(--h-weight);font-style:var(--h-style);text-transform:var(--h-case);letter-spacing:var(--h-spacing);line-height:1.12;margin:2px 0;color:var(--heading-color)}
 .subtitleText{font-family:var(--b-font);font-style:italic;font-size:calc(17px*var(--k)*var(--fit));color:var(--inv-muted)}
 .rule{width:54px;height:1px;background:var(--accent);margin:2px auto}
 #invite .content[data-align=left] .rule{margin-left:0}
 #invite .content[data-align=right] .rule{margin-right:0}
-.greeting{font-family:var(--b-font);font-size:calc(15px*var(--k)*var(--fit));font-weight:var(--b-weight);line-height:1.35}
-.recipient{font:calc(32px*var(--h)/38*var(--fit)) 'Great Vibes','Brush Script MT',cursive;line-height:1.2;color:var(--accent)}
-.message{font-family:var(--b-font);font-size:calc(15px*var(--k)*var(--fit));font-weight:var(--b-weight);line-height:1.48}
-.details{width:100%;font:calc(12px*var(--k)*var(--fit)) 'Montserrat',Arial,sans-serif;line-height:1.45;letter-spacing:.25px;display:flex;flex-direction:column;gap:9px;margin-top:2px}
+.greeting{font-family:var(--b-font);font-size:calc(15px*var(--k)*var(--fit));font-weight:var(--b-weight);line-height:1.25;color:var(--body-color)}
+.recipient{font:calc(32px*var(--h)/38*var(--fit)) 'Great Vibes','Brush Script MT',cursive;line-height:1.2;color:var(--recipient-color);margin-top:-7px}
+.message{font-family:var(--b-font);font-size:calc(17px*var(--k)*var(--fit));font-weight:var(--b-weight);line-height:1.48;color:var(--body-color)}
+.details{width:100%;font:calc(14px*var(--k)*var(--fit)) 'Montserrat',Arial,sans-serif;line-height:1.45;letter-spacing:.25px;display:flex;flex-direction:column;gap:9px;margin-top:2px;color:var(--details-color)}
 .detail-row{display:flex;flex-direction:column;align-items:center;gap:3px}
-.detail-label{font:600 calc(8px*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:2px;color:var(--accent)}
-.detail-value{font:var(--b-weight) calc(12px*var(--k)*var(--fit)) 'DM Sans',Arial,sans-serif;line-height:1.4}
+.detail-label{font:600 calc(9px*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:2px;color:var(--accent)}
+.detail-value{font:var(--b-weight) calc(14px*var(--k)*var(--fit)) 'DM Sans',Arial,sans-serif;line-height:1.4;color:var(--details-color)}
 .details-rule{margin-top:3px;margin-bottom:1px}
-.footer{font:calc(11px*var(--k)*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;margin-top:5px}
+.signature{display:flex;flex-direction:column;align-items:inherit;gap:4px;margin-top:2px;color:var(--closing-color)}
+.footer{font:calc(12px*var(--k)*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;margin:0;color:var(--closing-color)}
 .is-placeholder{opacity:.38}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#24231f;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30;max-width:calc(100vw - 32px);text-align:center}
