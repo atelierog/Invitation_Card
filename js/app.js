@@ -46,7 +46,8 @@
     greeting: 'Dear', recipient: '', message: OCCASIONS.Wedding[3],
     date: '', time: '', venue: '', rsvp: '', dress: '', host: 'With warm regards', footer: '',
     headingFont: "'Playfair Display',Georgia,serif", bodyFont: "'Cormorant Garamond',Georgia,serif",
-    headingSize: 38, bodySize: 15, textColor: '#29251f', accentColor: '#b89a62', alignment: 'center',
+    headingSize: 38, headingWeight: '600', headingStyle: 'normal', headingCase: 'none', headingSpacing: 0,
+    bodySize: 15, textColor: '#29251f', accentColor: '#b89a62', alignment: 'center',
     theme: 'classic', bgMode: 'theme', bgColor: '#fbf7ed', border: 'double',
     overlayOpacity: 25, overlayColor: '#ffffff',
     format: 'portrait', spacing: 58, gap: 13, quality: '2'
@@ -54,14 +55,15 @@
 
   // Field schema: used to bind inputs, validate drafts and clamp values.
   var TEXT_MAX = { eyebrow: 80, title: 80, subtitle: 100, greeting: 40, recipient: 80, message: 600, date: 60, time: 40, venue: 140, rsvp: 80, dress: 60, host: 80, footer: 120 };
-  var RANGES = { headingSize: [22, 54], bodySize: [10, 22], overlayOpacity: [0, 85], spacing: [28, 85], gap: [5, 25] };
+  var RANGES = { headingSize: [22, 54], headingSpacing: [0, 4], bodySize: [10, 22], overlayOpacity: [0, 85], spacing: [28, 85], gap: [5, 25] };
   var COLORS = ['textColor', 'accentColor', 'bgColor', 'overlayColor'];
   var HEADING_FONTS = ["'Playfair Display',Georgia,serif", "'Cormorant Garamond',Georgia,serif", "'Great Vibes','Brush Script MT',cursive", "'Montserrat',Arial,sans-serif", "Georgia,'Times New Roman',serif"];
   var BODY_FONTS = ["'Cormorant Garamond',Georgia,serif", "'DM Sans',Arial,sans-serif", "'Montserrat',Arial,sans-serif", "Georgia,'Times New Roman',serif"];
   var ENUMS = {
     occasion: Object.keys(OCCASIONS), alignment: ['center', 'left', 'right'], theme: Object.keys(THEMES),
     bgMode: ['theme', 'custom'], border: ['double', 'solid', 'none'], format: Object.keys(FORMATS),
-    quality: ['2', '3'], headingFont: HEADING_FONTS, bodyFont: BODY_FONTS
+    quality: ['2', '3'], headingFont: HEADING_FONTS, bodyFont: BODY_FONTS,
+    headingWeight: ['400', '500', '600', '700'], headingStyle: ['normal', 'italic'], headingCase: ['none', 'uppercase', 'capitalize']
   };
   var BIND_IDS = Object.keys(DEFAULTS).filter(function (k) { return k !== 'theme' && k !== 'bgMode'; });
 
@@ -149,6 +151,15 @@
   }
 
   /* ---------- Render ---------- */
+  function formatInvitationDate(value) {
+    var raw = String(value || '').trim();
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    if (!match) return raw;
+    var date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    if (date.getFullYear() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[3])) return raw;
+    return new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  }
+
   function setText(id, value, placeholder) {
     var el = $(id);
     el.textContent = value || placeholder || '';
@@ -168,16 +179,27 @@
     setText('p-recipient', s.recipient.trim(), 'Your Guest');
     $('p-greeting').classList.toggle('is-placeholder', !hasName && !!s.greeting.trim());
 
-    // Details block: built with DOM nodes (never innerHTML) so user input cannot inject markup.
+    // Structured event details: every value is visibly identified on the invitation.
     var det = $('p-details');
     while (det.firstChild) det.removeChild(det.firstChild);
-    var lines = [s.date, s.time, s.venue, s.dress.trim() ? 'Dress code: ' + s.dress.trim() : '', s.rsvp]
-      .map(function (x) { return x.trim(); }).filter(Boolean);
-    lines.forEach(function (ln, i) {
-      if (i) det.appendChild(document.createElement('br'));
-      det.appendChild(document.createTextNode(ln));
+    var detailItems = [
+      ['DATE', formatInvitationDate(s.date)],
+      ['TIME', s.time.trim()],
+      ['VENUE', s.venue.trim()],
+      ['DRESS CODE', s.dress.trim()],
+      ['RSVP', s.rsvp.trim()]
+    ].filter(function (item) { return !!item[1]; });
+    detailItems.forEach(function (item) {
+      var row = document.createElement('div');
+      var label = document.createElement('span');
+      var value = document.createElement('span');
+      row.className = 'detail-row';
+      label.className = 'detail-label'; label.textContent = item[0];
+      value.className = 'detail-value'; value.textContent = item[1];
+      row.appendChild(label); row.appendChild(value); det.appendChild(row);
     });
-    det.classList.toggle('hidden', !lines.length);
+    det.classList.toggle('hidden', !detailItems.length);
+    $('detailsRule').classList.toggle('hidden', !detailItems.length);
 
     var st = inv.style;
     st.setProperty('--inv-bg', bgCss());
@@ -188,6 +210,10 @@
     st.setProperty('--h-font', s.headingFont);
     st.setProperty('--b-font', s.bodyFont);
     st.setProperty('--h', s.headingSize);
+    st.setProperty('--h-weight', s.headingWeight);
+    st.setProperty('--h-style', s.headingStyle);
+    st.setProperty('--h-case', s.headingCase);
+    st.setProperty('--h-spacing', s.headingSpacing + 'px');
     st.setProperty('--k', (s.bodySize / 15).toFixed(4));
     st.setProperty('--gap', s.gap + 'px');
     st.setProperty('--pad', s.spacing + 'px');
