@@ -10,3 +10,11 @@
 - Current recipient field is restored after batch generation.
 - Photo OCR/name extraction is not included in this export implementation; names can be pasted or imported from a text/CSV file.
 - Test in a real browser before merging/deploying. In particular, verify ZIP extraction on Windows/Android and batch generation on a phone.
+
+
+## Invitation design refinements
+
+- Added heading weight, italic, letter-case, and letter-spacing controls.
+- Event information is now structured into labelled DATE, TIME, VENUE, DRESS CODE, and RSVP rows instead of displaying an unlabeled text list.
+- ISO dates entered as YYYY-MM-DD are displayed in a readable weekday/day/month/year format. Free-form date strings remain unchanged.
+- Added a second visual divider before the event-detail block to strengthen invitation hierarchy.
