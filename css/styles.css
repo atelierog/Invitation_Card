@@ -6,7 +6,7 @@
   --accent:#b89a62;--inv-ink:#29251f;--inv-muted:rgba(41,37,31,.8);
   --inv-bg:linear-gradient(145deg,#fffdf8,#eee6d7);
   --h-font:'Playfair Display',Georgia,serif;--b-font:'Cormorant Garamond',Georgia,serif;
-  --h:38;--h-weight:600;--h-style:normal;--h-case:none;--h-spacing:0px;--k:1;--gap:13px;--pad:58px;--fit:1;--align:center;--overlay:transparent;
+  --h:38;--h-weight:600;--h-style:normal;--h-case:none;--h-spacing:0px;--b-weight:400;--k:1;--gap:13px;--pad:58px;--fit:1;--align:center;--overlay:transparent;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -90,13 +90,13 @@ button:disabled{opacity:.55;cursor:progress}
 .rule{width:54px;height:1px;background:var(--accent);margin:2px auto}
 #invite .content[data-align=left] .rule{margin-left:0}
 #invite .content[data-align=right] .rule{margin-right:0}
-.greeting{font-family:var(--b-font);font-size:calc(15px*var(--k)*var(--fit));line-height:1.35}
+.greeting{font-family:var(--b-font);font-size:calc(15px*var(--k)*var(--fit));font-weight:var(--b-weight);line-height:1.35}
 .recipient{font:calc(32px*var(--h)/38*var(--fit)) 'Great Vibes','Brush Script MT',cursive;line-height:1.2;color:var(--accent)}
-.message{font-family:var(--b-font);font-size:calc(15px*var(--k)*var(--fit));line-height:1.48}
+.message{font-family:var(--b-font);font-size:calc(15px*var(--k)*var(--fit));font-weight:var(--b-weight);line-height:1.48}
 .details{width:100%;font:calc(12px*var(--k)*var(--fit)) 'Montserrat',Arial,sans-serif;line-height:1.45;letter-spacing:.25px;display:flex;flex-direction:column;gap:9px;margin-top:2px}
 .detail-row{display:flex;flex-direction:column;align-items:center;gap:3px}
 .detail-label{font:600 calc(8px*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:2px;color:var(--accent)}
-.detail-value{font:500 calc(12px*var(--k)*var(--fit)) 'DM Sans',Arial,sans-serif;line-height:1.4}
+.detail-value{font:var(--b-weight) calc(12px*var(--k)*var(--fit)) 'DM Sans',Arial,sans-serif;line-height:1.4}
 .details-rule{margin-top:3px;margin-bottom:1px}
 .footer{font:calc(11px*var(--k)*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;margin-top:5px}
 .is-placeholder{opacity:.38}
