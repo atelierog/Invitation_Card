@@ -6,7 +6,7 @@
   --accent:#b89a62;--inv-ink:#29251f;--inv-muted:rgba(41,37,31,.8);
   --inv-bg:linear-gradient(145deg,#fffdf8,#eee6d7);
   --h-font:'Playfair Display',Georgia,serif;--b-font:'Cormorant Garamond',Georgia,serif;
-  --h:38;--k:1;--gap:13px;--pad:58px;--fit:1;--align:center;--overlay:transparent;
+  --h:38;--h-weight:600;--h-style:normal;--h-case:none;--h-spacing:0px;--k:1;--gap:13px;--pad:58px;--fit:1;--align:center;--overlay:transparent;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -85,7 +85,7 @@ button:disabled{opacity:.55;cursor:progress}
 #invite .content{width:100%;position:relative;z-index:1;display:flex;flex-direction:column;align-items:stretch;gap:var(--gap);white-space:pre-wrap;overflow-wrap:anywhere;text-align:var(--align)}
 #invite .content>*{min-width:0}
 .kicker{font:calc(10px*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--accent)}
-.titleText{font-family:var(--h-font);font-size:calc(var(--h)*1px*var(--fit));line-height:1.12;margin:2px 0}
+.titleText{font-family:var(--h-font);font-size:calc(var(--h)*1px*var(--fit));font-weight:var(--h-weight);font-style:var(--h-style);text-transform:var(--h-case);letter-spacing:var(--h-spacing);line-height:1.12;margin:2px 0}
 .subtitleText{font-family:var(--b-font);font-style:italic;font-size:calc(17px*var(--k)*var(--fit));color:var(--inv-muted)}
 .rule{width:54px;height:1px;background:var(--accent);margin:2px auto}
 #invite .content[data-align=left] .rule{margin-left:0}
@@ -93,7 +93,11 @@ button:disabled{opacity:.55;cursor:progress}
 .greeting{font-family:var(--b-font);font-size:calc(15px*var(--k)*var(--fit));line-height:1.35}
 .recipient{font:calc(32px*var(--h)/38*var(--fit)) 'Great Vibes','Brush Script MT',cursive;line-height:1.2;color:var(--accent)}
 .message{font-family:var(--b-font);font-size:calc(15px*var(--k)*var(--fit));line-height:1.48}
-.details{font:calc(12px*var(--k)*var(--fit)) 'Montserrat',Arial,sans-serif;line-height:1.9;letter-spacing:.5px}
+.details{width:100%;font:calc(12px*var(--k)*var(--fit)) 'Montserrat',Arial,sans-serif;line-height:1.45;letter-spacing:.25px;display:flex;flex-direction:column;gap:9px;margin-top:2px}
+.detail-row{display:flex;flex-direction:column;align-items:center;gap:3px}
+.detail-label{font:600 calc(8px*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:2px;color:var(--accent)}
+.detail-value{font:500 calc(12px*var(--k)*var(--fit)) 'DM Sans',Arial,sans-serif;line-height:1.4}
+.details-rule{margin-top:3px;margin-bottom:1px}
 .footer{font:calc(11px*var(--k)*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;margin-top:5px}
 .is-placeholder{opacity:.38}
 
