@@ -517,6 +517,168 @@
     }).catch(function () { reset(); toast('PNG export failed. Try Print / PDF instead.', true); });
   });
 
+
+  /* ---------- V3 bulk personalisation + offline ZIP writer ---------- */
+  var bulkExports = [];
+
+  function parseCsvNames(text) {
+    var rows = [], row = [], cell = '', quoted = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (ch === '"') {
+        if (quoted && text[i + 1] === '"') { cell += '"'; i++; }
+        else quoted = !quoted;
+      } else if (ch === ',' && !quoted) {
+        row.push(cell); cell = '';
+      } else if ((ch === '\n' || ch === '\r') && !quoted) {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += ch;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.map(function (r) { return (r[0] || '').trim(); }).filter(Boolean).filter(function (name, index) {
+      return !(index === 0 && /^(name|recipient|guest|full name)$/i.test(name));
+    });
+  }
+
+  function uniquePngNames(names) {
+    var used = Object.create(null);
+    return names.map(function (name, index) {
+      var clean = String(name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '')
+        .replace(/\s+/g, ' ').replace(/[. ]+$/g, '').trim().slice(0, 90) || ('Guest ' + (index + 1));
+      var key = clean.toLocaleLowerCase(), count = (used[key] || 0) + 1;
+      used[key] = count;
+      return { recipient: name, filename: clean + (count > 1 ? ' (' + count + ')' : '') + '.png' };
+    });
+  }
+
+  function saveBlob(blob, filename) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  }
+
+  function crc32(bytes) {
+    var crc = -1;
+    for (var i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (var j = 0; j < 8; j++) crc = (crc >>> 1) ^ (-(crc & 1) & 0xEDB88320);
+    }
+    return (crc ^ -1) >>> 0;
+  }
+
+  function makeZip(files) {
+    var encoder = new TextEncoder(), localParts = [], centralParts = [], offset = 0;
+    var stamp = new Date(), dosTime = (stamp.getHours() << 11) | (stamp.getMinutes() << 5) | Math.floor(stamp.getSeconds() / 2);
+    var dosDate = ((Math.max(1980, stamp.getFullYear()) - 1980) << 9) | ((stamp.getMonth() + 1) << 5) | stamp.getDate();
+    function header(size) { return new Uint8Array(size); }
+    files.forEach(function (file) {
+      var name = encoder.encode(file.filename), dataPromise = file.blob.arrayBuffer();
+      localParts.push(dataPromise.then(function (buffer) {
+        var data = new Uint8Array(buffer), crc = crc32(data);
+        var local = header(30 + name.length), lv = new DataView(local.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true); lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+        lv.setUint16(26, name.length, true); lv.setUint16(28, 0, true); local.set(name, 30);
+        var central = header(46 + name.length), cv = new DataView(central.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+        cv.setUint16(28, name.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+        central.set(name, 46);
+        offset += local.length + data.length;
+        centralParts.push(central);
+        return [local, data];
+      }));
+    });
+    return Promise.all(localParts).then(function (entries) {
+      var centralSize = centralParts.reduce(function (sum, part) { return sum + part.length; }, 0);
+      var end = header(22), ev = new DataView(end.buffer);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+      var parts = [];
+      entries.forEach(function (entry) { parts.push(entry[0], entry[1]); });
+      centralParts.forEach(function (part) { parts.push(part); });
+      parts.push(end);
+      return new Blob(parts, { type: 'application/zip' });
+    });
+  }
+
+  function renderBulkFileList() {
+    var list = $('bulkFileList');
+    while (list.firstChild) list.removeChild(list.firstChild);
+    bulkExports.forEach(function (file, index) {
+      var li = document.createElement('li'), label = document.createElement('span'), button = document.createElement('button');
+      label.textContent = file.filename;
+      button.type = 'button'; button.className = 'ghost small'; button.textContent = 'Download PNG';
+      button.addEventListener('click', function () { saveBlob(file.blob, file.filename); });
+      li.appendChild(label); li.appendChild(button); list.appendChild(li);
+    });
+    $('bulkCount').textContent = bulkExports.length + ' PNG' + (bulkExports.length === 1 ? '' : 's') + ' ready';
+    $('bulkResults').classList.toggle('hidden', !bulkExports.length);
+  }
+
+  $('bulkFile').addEventListener('change', function (event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { toast('Please use a names file under 2 MB.', true); event.target.value = ''; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var names = file.name.toLowerCase().endsWith('.csv')
+        ? parseCsvNames(String(reader.result || ''))
+        : String(reader.result || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      $('bulkNames').value = names.join('\n');
+      toast(names.length + ' recipient names imported.');
+    };
+    reader.onerror = function () { toast('Could not read that file.', true); };
+    reader.readAsText(file);
+  });
+
+  $('bulkGenerate').addEventListener('click', async function () {
+    var names = $('bulkNames').value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!names.length) { toast('Enter or import recipient names first.', true); return; }
+    if (names.length > 100) { toast('For smooth phone performance, generate up to 100 names at a time.', true); return; }
+    var btn = $('bulkGenerate'), oldLabel = btn.textContent, originalRecipient = state.recipient;
+    var files = uniquePngNames(names), generated = [];
+    btn.disabled = true; $('bulkZip').disabled = true;
+    try {
+      for (var i = 0; i < files.length; i++) {
+        btn.textContent = 'Creating ' + (i + 1) + ' of ' + files.length + '…';
+        state.recipient = files[i].recipient; $('recipient').value = files[i].recipient; render();
+        await new Promise(function (resolve) { requestAnimationFrame(function () { resolve(); }); });
+        var canvas = await buildCanvas(Number(state.quality) || 2);
+        var blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/png'); });
+        if (!blob) throw new Error('PNG export failed for ' + files[i].recipient);
+        generated.push({ filename: files[i].filename, blob: blob });
+      }
+      bulkExports = generated;
+      renderBulkFileList();
+      toast(generated.length + ' personalised PNGs are ready.');
+    } catch (error) {
+      bulkExports = generated;
+      renderBulkFileList();
+      toast(error && error.message ? error.message : 'Bulk export failed. Try fewer names.', true);
+    } finally {
+      state.recipient = originalRecipient; $('recipient').value = originalRecipient; render();
+      btn.disabled = false; btn.textContent = oldLabel; $('bulkZip').disabled = !bulkExports.length;
+    }
+  });
+
+  $('bulkZip').addEventListener('click', function () {
+    if (!bulkExports.length) return;
+    var btn = $('bulkZip'), oldLabel = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Packing ZIP…';
+    makeZip(bulkExports).then(function (blob) {
+      saveBlob(blob, 'Personalised-Invitations.zip');
+      toast('ZIP downloaded. Each invitation is a separate named PNG.');
+    }).catch(function () { toast('Could not create the ZIP. Download PNGs individually.', true); })
+      .then(function () { btn.disabled = false; btn.textContent = oldLabel; });
+  });
+
   /* ---------- Init ---------- */
   writeForm();
   $('bgColor').value = state.bgColor;
