@@ -37,7 +37,7 @@
     'Product Launch': ['EXCLUSIVE INVITATION', 'The Launch', 'Be the first to experience it', 'Join us for the unveiling of something extraordinary. Your presence will make the evening complete.'],
     'Festive Celebration': ['WITH JOY AND BLESSINGS', 'A Festive Celebration', 'Light, love and togetherness', 'We would be honoured to celebrate this festive occasion with you and your family.'],
     'Private Party':  ['YOU ARE INVITED TO', 'An Intimate Evening', 'By invitation only', 'Join us for an exclusive evening of good company, great conversation and memories to cherish.'],
-    'Diamond Awareness Session': ['EXCLUSIVE INVITATION', 'Diamond Awareness Session', 'Know your diamonds, choose with confidence', 'Join us for an insightful session on diamond quality, certification and value, guided by our experts.'],
+    'Diamond Awareness Session': ['EXCLUSIVE INVITATION', 'Diamond Awareness Session', 'Discover the brilliance. Understand the value.', 'Explore the 4Cs of diamonds — cut, colour, clarity and carat — and understand how they influence a diamond’s beauty and value. Learn about certification, discover what makes each diamond unique, and get your questions answered by our diamond experts. Join us for an engaging session designed to help you choose with confidence.'],
     'Custom Event':   ['YOU ARE CORDIALLY INVITED', 'Your Event Title', 'A subtitle for your event', 'We would be delighted to have you join us. Your presence will make the occasion even more memorable.']
   };
 
@@ -325,6 +325,14 @@
     ['eyebrow', 'title', 'subtitle', 'message'].forEach(function (k, i) {
       if (!state[k].trim() || state[k] === prev[i]) { state[k] = nxt[i]; $(k).value = nxt[i]; }
     });
+    if (next === 'Diamond Awareness Session') {
+      if (!state.host.trim() || state.host === 'With warm regards') {
+        state.host = 'With warm regards'; $('host').value = state.host;
+      }
+      if (!state.footer.trim()) {
+        state.footer = 'We look forward to welcoming you.'; $('footer').value = state.footer;
+      }
+    }
     state.occasion = next;
   }
 
