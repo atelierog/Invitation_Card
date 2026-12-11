@@ -20,6 +20,7 @@ Works equally on Netlify (`_headers` is supported), GitHub Pages (headers are ig
 - Portrait (5:7), square and landscape (7:5) formats; text auto-shrinks if it would overflow
 - PNG export at 2× or 3× (canvas-based, matches the preview), copy text, print / save as PDF
 - Save/load a draft in the same browser (background images are not saved)
+- **V3 bulk personalisation:** enter one recipient per line or import a CSV/TXT names file; generate up to 100 personalised high-quality PNGs in the browser; download each named PNG or all files in one ZIP. Duplicate names receive numbered suffixes. ZIP creation uses a built-in, offline ZIP writer (no paid service or third-party request).
 
 ## Project layout
 ```
@@ -35,3 +36,10 @@ favicon.svg, robots.txt
 ## Notes
 - Fonts cover Latin and Latin-Extended. Other scripts (e.g. Devanagari) display and export using the device's system font.
 - The Content-Security-Policy forbids inline scripts/styles; keep new code in `js/` and `css/`.
+
+
+## Invitation hierarchy and typography
+
+- Typography controls include heading weight/style/case/letter spacing and body-text weight.
+- Date, time, venue, dress code, and RSVP are rendered as clearly labelled event-detail rows. ISO dates entered as YYYY-MM-DD are formatted as a readable full date; other date text is preserved.
+- The same DOM layout and typography are used by the preview and the existing Canvas PNG renderer.

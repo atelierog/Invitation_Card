@@ -1,4 +1,5 @@
 /* Luxury Invitation Studio – no backend, no third-party requests. */
+/* Android QA preview build: isolated Cloudflare Pages project. */
 (function () {
   'use strict';
 
@@ -46,7 +47,8 @@
     greeting: 'Dear', recipient: '', message: OCCASIONS.Wedding[3],
     date: '', time: '', venue: '', rsvp: '', dress: '', host: 'With warm regards', footer: '',
     headingFont: "'Playfair Display',Georgia,serif", bodyFont: "'Cormorant Garamond',Georgia,serif",
-    headingSize: 38, bodySize: 15, textColor: '#29251f', accentColor: '#b89a62', alignment: 'center',
+    headingSize: 38, headingWeight: '600', headingStyle: 'normal', headingCase: 'none', headingSpacing: 0,
+    bodySize: 15, bodyWeight: '400', headingColor: '#29251f', recipientColor: '#b89a62', bodyColor: '#29251f', detailsColor: '#29251f', closingColor: '#29251f', accentColor: '#b89a62', alignment: 'center',
     theme: 'classic', bgMode: 'theme', bgColor: '#fbf7ed', border: 'double',
     overlayOpacity: 25, overlayColor: '#ffffff',
     format: 'portrait', spacing: 58, gap: 13, quality: '2'
@@ -54,14 +56,16 @@
 
   // Field schema: used to bind inputs, validate drafts and clamp values.
   var TEXT_MAX = { eyebrow: 80, title: 80, subtitle: 100, greeting: 40, recipient: 80, message: 600, date: 60, time: 40, venue: 140, rsvp: 80, dress: 60, host: 80, footer: 120 };
-  var RANGES = { headingSize: [22, 54], bodySize: [10, 22], overlayOpacity: [0, 85], spacing: [28, 85], gap: [5, 25] };
-  var COLORS = ['textColor', 'accentColor', 'bgColor', 'overlayColor'];
+  var RANGES = { headingSize: [22, 54], headingSpacing: [0, 4], bodySize: [10, 22], overlayOpacity: [0, 85], spacing: [28, 85], gap: [5, 25] };
+  var COLORS = ['headingColor', 'recipientColor', 'bodyColor', 'detailsColor', 'closingColor', 'accentColor', 'bgColor', 'overlayColor'];
   var HEADING_FONTS = ["'Playfair Display',Georgia,serif", "'Cormorant Garamond',Georgia,serif", "'Great Vibes','Brush Script MT',cursive", "'Montserrat',Arial,sans-serif", "Georgia,'Times New Roman',serif"];
   var BODY_FONTS = ["'Cormorant Garamond',Georgia,serif", "'DM Sans',Arial,sans-serif", "'Montserrat',Arial,sans-serif", "Georgia,'Times New Roman',serif"];
   var ENUMS = {
     occasion: Object.keys(OCCASIONS), alignment: ['center', 'left', 'right'], theme: Object.keys(THEMES),
     bgMode: ['theme', 'custom'], border: ['double', 'solid', 'none'], format: Object.keys(FORMATS),
-    quality: ['2', '3'], headingFont: HEADING_FONTS, bodyFont: BODY_FONTS
+    quality: ['2', '3'], headingFont: HEADING_FONTS, bodyFont: BODY_FONTS,
+    headingWeight: ['400', '500', '600', '700'], headingStyle: ['normal', 'italic'], headingCase: ['none', 'uppercase', 'capitalize'],
+    bodyWeight: ['400', '500', '600']
   };
   var BIND_IDS = Object.keys(DEFAULTS).filter(function (k) { return k !== 'theme' && k !== 'bgMode'; });
 
@@ -132,13 +136,15 @@
   function applyTheme(name) {
     var t = THEMES[name]; if (!t) return;
     state.theme = name; state.bgMode = 'theme';
-    state.textColor = t.ink; state.accentColor = t.accent;
-    $('textColor').value = t.ink; $('accentColor').value = t.accent;
+    state.headingColor = t.ink; state.recipientColor = t.accent; state.bodyColor = t.ink;
+    state.detailsColor = t.ink; state.closingColor = t.ink; state.accentColor = t.accent;
+    ['headingColor','recipientColor','bodyColor','detailsColor','closingColor','accentColor'].forEach(function (k) { $(k).value = state[k]; });
   }
   function applyCustomBg(hex) {
     state.bgMode = 'custom'; state.bgColor = hex;
-    state.textColor = luminance(hex) > 0.4 ? '#29251f' : '#f6f0e4';
-    $('textColor').value = state.textColor;
+    var readable = luminance(hex) > 0.4 ? '#29251f' : '#f6f0e4';
+    state.headingColor = readable; state.bodyColor = readable; state.detailsColor = readable; state.closingColor = readable;
+    ['headingColor','bodyColor','detailsColor','closingColor'].forEach(function (k) { $(k).value = state[k]; });
   }
   function currentBgFill() {
     return state.bgMode === 'custom' ? state.bgColor : THEMES[state.theme].bg;
@@ -149,6 +155,15 @@
   }
 
   /* ---------- Render ---------- */
+  function formatInvitationDate(value) {
+    var raw = String(value || '').trim();
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    if (!match) return raw;
+    var date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    if (date.getFullYear() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[3])) return raw;
+    return new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  }
+
   function setText(id, value, placeholder) {
     var el = $(id);
     el.textContent = value || placeholder || '';
@@ -168,26 +183,44 @@
     setText('p-recipient', s.recipient.trim(), 'Your Guest');
     $('p-greeting').classList.toggle('is-placeholder', !hasName && !!s.greeting.trim());
 
-    // Details block: built with DOM nodes (never innerHTML) so user input cannot inject markup.
+    // Structured event details: every value is visibly identified on the invitation.
     var det = $('p-details');
     while (det.firstChild) det.removeChild(det.firstChild);
-    var lines = [s.date, s.time, s.venue, s.dress.trim() ? 'Dress code: ' + s.dress.trim() : '', s.rsvp]
-      .map(function (x) { return x.trim(); }).filter(Boolean);
-    lines.forEach(function (ln, i) {
-      if (i) det.appendChild(document.createElement('br'));
-      det.appendChild(document.createTextNode(ln));
+    var detailItems = [
+      ['DATE', formatInvitationDate(s.date)],
+      ['TIME', s.time.trim()],
+      ['VENUE', s.venue.trim()],
+      ['DRESS CODE', s.dress.trim()],
+      ['RSVP', s.rsvp.trim()]
+    ].filter(function (item) { return !!item[1]; });
+    detailItems.forEach(function (item) {
+      var row = document.createElement('div');
+      var label = document.createElement('span');
+      var value = document.createElement('span');
+      row.className = 'detail-row';
+      label.className = 'detail-label'; label.textContent = item[0];
+      value.className = 'detail-value'; value.textContent = item[1];
+      row.appendChild(label); row.appendChild(value); det.appendChild(row);
     });
-    det.classList.toggle('hidden', !lines.length);
+    det.classList.toggle('hidden', !detailItems.length);
+    $('detailsRule').classList.toggle('hidden', !detailItems.length);
 
     var st = inv.style;
     st.setProperty('--inv-bg', bgCss());
-    st.setProperty('--inv-ink', s.textColor);
-    var rgb = hexToRgb(s.textColor);
-    st.setProperty('--inv-muted', 'rgba(' + rgb.join(',') + ',.8)');
+    st.setProperty('--heading-color', s.headingColor);
+    st.setProperty('--recipient-color', s.recipientColor);
+    st.setProperty('--body-color', s.bodyColor);
+    st.setProperty('--details-color', s.detailsColor);
+    st.setProperty('--closing-color', s.closingColor);
     st.setProperty('--accent', s.accentColor);
     st.setProperty('--h-font', s.headingFont);
     st.setProperty('--b-font', s.bodyFont);
     st.setProperty('--h', s.headingSize);
+    st.setProperty('--h-weight', s.headingWeight);
+    st.setProperty('--h-style', s.headingStyle);
+    st.setProperty('--h-case', s.headingCase);
+    st.setProperty('--h-spacing', s.headingSpacing + 'px');
+    st.setProperty('--b-weight', s.bodyWeight);
     st.setProperty('--k', (s.bodySize / 15).toFixed(4));
     st.setProperty('--gap', s.gap + 'px');
     st.setProperty('--pad', s.spacing + 'px');
@@ -272,7 +305,7 @@
     if (el.id === 'bgUpload') return;
     if (el.id === 'occasion') { applyOccasion(el.value); render(); return; }
     if (el.id === 'bgColor') { applyCustomBg(el.value); render(); return; }
-    if (el.id === 'textColor' || el.id === 'accentColor') { readField(el); render(); return; }
+    if (['headingColor','recipientColor','bodyColor','detailsColor','closingColor','accentColor'].indexOf(el.id) !== -1) { readField(el); render(); return; }
     readField(el); render();
   }
   ['input', 'change'].forEach(function (ev) {
@@ -434,7 +467,12 @@
     ctx.font = fontString(cs);
     ctx.fillStyle = cs.color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     var ls = parseFloat(cs.letterSpacing) || 0;
-    var upper = cs.textTransform === 'uppercase';
+    var transform = cs.textTransform;
+    function displayCharacter(ch, index, chars) {
+      if (transform === 'uppercase') return ch.toUpperCase();
+      if (transform === 'capitalize' && (index === 0 || !/[\\p{L}\\p{N}]/u.test(chars[index - 1].ch))) return ch.toUpperCase();
+      return ch;
+    }
     var m = ctx.measureText('Hg');
     var ascent = m.fontBoundingBoxAscent;
     lines.forEach(function (ln) {
@@ -444,13 +482,12 @@
       if (!chars.length) return;
       var y = (ln.top - base.top) / ratio + (ascent || ln.h * 0.8 / ratio);
       var x0 = (chars[0].left - base.left) / ratio;
-      var str = chars.map(function (c) { return c.ch; }).join('');
-      if (upper) str = str.toUpperCase();
+      var str = chars.map(function (c, index) { return displayCharacter(c.ch, index, chars); }).join('');
       if (!ls) { ctx.fillText(str, x0, y); return; }
       if ('letterSpacing' in ctx) {
         ctx.letterSpacing = ls + 'px'; ctx.fillText(str, x0, y); ctx.letterSpacing = '0px';
       } else {
-        chars.forEach(function (c) { ctx.fillText(upper ? c.ch.toUpperCase() : c.ch, (c.left - base.left) / ratio, y); });
+        chars.forEach(function (c, index) { ctx.fillText(displayCharacter(c.ch, index, chars), (c.left - base.left) / ratio, y); });
       }
     });
   }
@@ -495,9 +532,11 @@
   }
 
   function safeFilename() {
+    var hasRecipient = !!state.recipient.trim();
     var n = (state.recipient.trim() || state.title.trim() || 'Invitation')
-      .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').replace(/\s+/g, '-').replace(/^[.-]+/, '').slice(0, 60);
-    return (n || 'Invitation') + '-Invitation.png';
+      .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').replace(/\s+/g, ' ')
+      .replace(/[. ]+$/g, '').replace(/^[.-]+/, '').slice(0, 90);
+    return (n || 'Invitation') + (hasRecipient ? '' : '-Invitation') + '.png';
   }
 
   $('download').addEventListener('click', function () {
@@ -515,6 +554,160 @@
         toast('Invitation downloaded.');
       }, 'image/png');
     }).catch(function () { reset(); toast('PNG export failed. Try Print / PDF instead.', true); });
+  });
+
+
+  /* ---------- V3 bulk personalisation + offline ZIP writer ---------- */
+  var bulkExports = [];
+
+  function parseCsvNames(text) {
+    var rows = [], row = [], cell = '', quoted = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (ch === '"') {
+        if (quoted && text[i + 1] === '"') { cell += '"'; i++; }
+        else quoted = !quoted;
+      } else if (ch === ',' && !quoted) {
+        row.push(cell); cell = '';
+      } else if ((ch === '\n' || ch === '\r') && !quoted) {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += ch;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.map(function (r) { return (r[0] || '').trim(); }).filter(Boolean).filter(function (name, index) {
+      return !(index === 0 && /^(name|recipient|guest|full name)$/i.test(name));
+    });
+  }
+
+  function uniquePngNames(names) {
+    var used = Object.create(null);
+    return names.map(function (name, index) {
+      var clean = String(name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '')
+        .replace(/\s+/g, ' ').replace(/[. ]+$/g, '').trim().slice(0, 90) || ('Guest ' + (index + 1));
+      var key = clean.toLocaleLowerCase(), count = (used[key] || 0) + 1;
+      used[key] = count;
+      return { recipient: name, filename: clean + (count > 1 ? ' (' + count + ')' : '') + '.png' };
+    });
+  }
+
+  function saveBlob(blob, filename) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  }
+
+  function crc32(bytes) {
+    var crc = -1;
+    for (var i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (var j = 0; j < 8; j++) crc = (crc >>> 1) ^ (-(crc & 1) & 0xEDB88320);
+    }
+    return (crc ^ -1) >>> 0;
+  }
+
+  function makeZip(files) {
+    var encoder = new TextEncoder(), localParts = [], centralParts = [], offset = 0;
+    var stamp = new Date(), dosTime = (stamp.getHours() << 11) | (stamp.getMinutes() << 5) | Math.floor(stamp.getSeconds() / 2);
+    var dosDate = ((Math.max(1980, stamp.getFullYear()) - 1980) << 9) | ((stamp.getMonth() + 1) << 5) | stamp.getDate();
+    function header(size) { return new Uint8Array(size); }
+    return Promise.all(files.map(function (file) { return file.blob.arrayBuffer(); })).then(function (buffers) {
+      files.forEach(function (file, index) {
+        var name = encoder.encode(file.filename), data = new Uint8Array(buffers[index]), crc = crc32(data);
+        var local = header(30 + name.length), lv = new DataView(local.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true); lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+        lv.setUint16(26, name.length, true); lv.setUint16(28, 0, true); local.set(name, 30);
+        var central = header(46 + name.length), cv = new DataView(central.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+        cv.setUint16(28, name.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+        central.set(name, 46);
+        offset += local.length + data.length;
+        localParts.push(local, data); centralParts.push(central);
+      });
+      var centralSize = centralParts.reduce(function (sum, part) { return sum + part.length; }, 0);
+      var end = header(22), ev = new DataView(end.buffer);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+      return new Blob(localParts.concat(centralParts, [end]), { type: 'application/zip' });
+    });
+  }
+
+  function renderBulkFileList() {
+    var list = $('bulkFileList');
+    while (list.firstChild) list.removeChild(list.firstChild);
+    bulkExports.forEach(function (file, index) {
+      var li = document.createElement('li'), label = document.createElement('span'), button = document.createElement('button');
+      label.textContent = file.filename;
+      button.type = 'button'; button.className = 'ghost small'; button.textContent = 'Download PNG';
+      button.addEventListener('click', function () { saveBlob(file.blob, file.filename); });
+      li.appendChild(label); li.appendChild(button); list.appendChild(li);
+    });
+    $('bulkCount').textContent = bulkExports.length + ' PNG' + (bulkExports.length === 1 ? '' : 's') + ' ready';
+    $('bulkResults').classList.toggle('hidden', !bulkExports.length);
+  }
+
+  $('bulkFile').addEventListener('change', function (event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { toast('Please use a names file under 2 MB.', true); event.target.value = ''; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var names = file.name.toLowerCase().endsWith('.csv')
+        ? parseCsvNames(String(reader.result || ''))
+        : String(reader.result || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      $('bulkNames').value = names.join('\n');
+      toast(names.length + ' recipient names imported.');
+    };
+    reader.onerror = function () { toast('Could not read that file.', true); };
+    reader.readAsText(file);
+  });
+
+  $('bulkGenerate').addEventListener('click', async function () {
+    var names = $('bulkNames').value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!names.length) { toast('Enter or import recipient names first.', true); return; }
+    if (names.length > 100) { toast('For smooth phone performance, generate up to 100 names at a time.', true); return; }
+    var btn = $('bulkGenerate'), oldLabel = btn.textContent, originalRecipient = state.recipient;
+    var files = uniquePngNames(names), generated = [];
+    btn.disabled = true; $('bulkZip').disabled = true;
+    try {
+      for (var i = 0; i < files.length; i++) {
+        btn.textContent = 'Creating ' + (i + 1) + ' of ' + files.length + '…';
+        state.recipient = files[i].recipient; $('recipient').value = files[i].recipient; render();
+        await new Promise(function (resolve) { requestAnimationFrame(function () { resolve(); }); });
+        var canvas = await buildCanvas(Number(state.quality) || 2);
+        var blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/png'); });
+        if (!blob) throw new Error('PNG export failed for ' + files[i].recipient);
+        generated.push({ filename: files[i].filename, blob: blob });
+      }
+      bulkExports = generated;
+      renderBulkFileList();
+      toast(generated.length + ' personalised PNGs are ready.');
+    } catch (error) {
+      bulkExports = generated;
+      renderBulkFileList();
+      toast(error && error.message ? error.message : 'Bulk export failed. Try fewer names.', true);
+    } finally {
+      state.recipient = originalRecipient; $('recipient').value = originalRecipient; render();
+      btn.disabled = false; btn.textContent = oldLabel; $('bulkZip').disabled = !bulkExports.length;
+    }
+  });
+
+  $('bulkZip').addEventListener('click', function () {
+    if (!bulkExports.length) return;
+    var btn = $('bulkZip'), oldLabel = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Packing ZIP…';
+    makeZip(bulkExports).then(function (blob) {
+      saveBlob(blob, 'Personalised-Invitations.zip');
+      toast('ZIP downloaded. Each invitation is a separate named PNG.');
+    }).catch(function () { toast('Could not create the ZIP. Download PNGs individually.', true); })
+      .then(function () { btn.disabled = false; btn.textContent = oldLabel; });
   });
 
   /* ---------- Init ---------- */

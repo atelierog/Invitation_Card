@@ -69,6 +69,14 @@
         <option value="'Montserrat',Arial,sans-serif">Montserrat — Modern</option>
         <option value="Georgia,'Times New Roman',serif">Georgia — Classic</option>
       </select>
+      <div class="grid2">
+        <div><label for="headingWeight">Heading weight</label><select id="headingWeight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option></select></div>
+        <div><label for="headingStyle">Heading style</label><select id="headingStyle"><option value="normal">Upright</option><option value="italic">Italic</option></select></div>
+      </div>
+      <div class="grid2">
+        <div><label for="headingCase">Heading lettering</label><select id="headingCase"><option value="none">As typed</option><option value="uppercase">Uppercase</option><option value="capitalize">Title case</option></select></div>
+        <div><label for="headingSpacing">Letter spacing</label><input id="headingSpacing" type="range" min="0" max="4" step="0.25"></div>
+      </div>
       <label for="bodyFont">Body font</label>
       <select id="bodyFont">
         <option value="'Cormorant Garamond',Georgia,serif">Cormorant Garamond</option>
@@ -76,12 +84,22 @@
         <option value="'Montserrat',Arial,sans-serif">Montserrat</option>
         <option value="Georgia,'Times New Roman',serif">Georgia</option>
       </select>
+      <label for="bodyWeight">Body text weight</label>
+      <select id="bodyWeight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option></select>
       <div class="grid2">
         <div><label for="headingSize">Heading size</label><input id="headingSize" type="range" min="22" max="54" step="1"></div>
         <div><label for="bodySize">Text size</label><input id="bodySize" type="range" min="10" max="22" step="1"></div>
       </div>
       <div class="grid2">
-        <div><label for="textColor">Text colour</label><input id="textColor" type="color"></div>
+        <div><label for="headingColor">Heading colour</label><input id="headingColor" type="color"></div>
+        <div><label for="recipientColor">Recipient name colour</label><input id="recipientColor" type="color"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="bodyColor">Message colour</label><input id="bodyColor" type="color"></div>
+        <div><label for="detailsColor">Date, time & venue colour</label><input id="detailsColor" type="color"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="closingColor">Closing colour</label><input id="closingColor" type="color"></div>
         <div><label for="accentColor">Accent colour</label><input id="accentColor" type="color"></div>
       </div>
       <label for="alignment">Text alignment</label>
@@ -146,6 +164,20 @@
     </div>
   </div>
 
+  <div class="section bulk-section" id="bulkPersonalisation">
+    <h3>Bulk personalisation · V3</h3>
+    <p class="hint">Enter one recipient per line, or import a CSV/TXT file. Each person gets a separate PNG.</p>
+    <label for="bulkNames">Recipient names</label>
+    <textarea id="bulkNames" rows="5" placeholder="Rahul Kumar&#10;Amit Sharma&#10;Priya Singh"></textarea>
+    <label for="bulkFile">Import names (CSV or TXT)</label>
+    <input id="bulkFile" type="file" accept=".csv,.txt,text/csv,text/plain">
+    <p class="hint">CSV uses the first column. A header named Name or Recipient is skipped.</p>
+    <button class="primary bulk-generate" id="bulkGenerate" type="button">Generate personalised PNGs</button>
+    <div class="bulk-results hidden" id="bulkResults" aria-live="polite">
+      <div class="bulk-result-head"><strong id="bulkCount">0 PNGs ready</strong><button class="secondary" id="bulkZip" type="button">Download ZIP</button></div>
+      <ul id="bulkFileList" class="bulk-file-list"></ul>
+    </div>
+  </div>
   <p class="sub foot">Your edits stay in this browser. No account required.</p>
 </aside>
 
@@ -164,9 +196,12 @@
           <div class="greeting" id="p-greeting"></div>
           <div class="recipient" id="p-recipient"></div>
           <div class="message" id="p-message"></div>
+          <div class="rule details-rule hidden" id="detailsRule"></div>
           <div class="details" id="p-details"></div>
-          <div class="footer" id="p-host"></div>
-          <div class="footer" id="p-footer"></div>
+          <div class="signature">
+            <div class="footer" id="p-host"></div>
+            <div class="footer" id="p-footer"></div>
+          </div>
         </div>
       </article>
     </div>
