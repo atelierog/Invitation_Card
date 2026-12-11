@@ -86,7 +86,7 @@ button:disabled{opacity:.55;cursor:progress}
 #invite .content>*{min-width:0}
 .kicker{font:calc(10px*var(--fit)) 'Montserrat',Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--accent)}
 .titleText{font-family:var(--h-font);font-size:calc(var(--h)*1px*var(--fit));font-weight:var(--h-weight);font-style:var(--h-style);text-transform:var(--h-case);letter-spacing:var(--h-spacing);line-height:1.12;margin:2px 0;color:var(--heading-color)}
-.subtitleText{font-family:var(--b-font);font-style:italic;font-size:calc(17px*var(--k)*var(--fit));color:var(--inv-muted)}
+.subtitleText{font-family:var(--b-font);font-style:italic;font-size:calc(17px*var(--k)*var(--fit));color:var(--body-color)}
 .rule{width:54px;height:1px;background:var(--accent);margin:2px auto}
 #invite .content[data-align=left] .rule{margin-left:0}
 #invite .content[data-align=right] .rule{margin-right:0}
