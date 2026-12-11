@@ -106,12 +106,17 @@ button:disabled{opacity:.55;cursor:progress}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:#8a1f1f}
 
-@media(max-width:850px){
+@media(max-width:1000px){
   header{padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right))}
   header .tag{display:none}
-  main{grid-template-columns:minmax(0,1fr);padding:12px;gap:14px}
+  main{width:100%;grid-template-columns:minmax(0,1fr);padding:12px;gap:14px}
+  .panel,.stage{width:100%;min-width:0}
+  .canvas-wrap{min-width:0;max-width:100%;overflow:hidden}
+  .scaler{max-width:100%}
   .panel{max-height:none;order:2;position:static}
-  .stage{min-height:auto;order:1;padding:12px}
+  .stage{min-height:auto;order:1;padding:12px;overflow:hidden}
+  .stagebar{min-width:0}
+  .stagebar span{min-width:0;overflow-wrap:anywhere}
   /* 16px prevents iOS Safari from zooming into focused fields */
   input,select,textarea{font-size:16px}
   .tab{padding:10px 14px}
